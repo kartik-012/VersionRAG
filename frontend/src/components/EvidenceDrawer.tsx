@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, FileText, ExternalLink, Bookmark, Check } from 'lucide-react';
 import { Citation } from '../types';
 import { VersionBadge } from './VersionBadge';
@@ -16,17 +16,36 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
   citation,
   onOpenDocumentReader,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !citation) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-full sm:w-96 bg-surface border-l border-surface-border shadow-2xl z-40 flex flex-col animate-in slide-in-from-right duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Evidence Inspector"
+      className="fixed inset-y-0 right-0 w-full sm:w-96 bg-surface border-l border-surface-border shadow-2xl z-40 flex flex-col animate-in slide-in-from-right duration-200"
+    >
       {/* Drawer Header */}
       <div className="p-4 border-b border-surface-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bookmark className="w-4 h-4 text-primary" />
           <h3 className="text-sm font-semibold text-white">Evidence Inspector</h3>
         </div>
-        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white">
+        <button
+          onClick={onClose}
+          aria-label="Close evidence inspector"
+          title="Close (Esc)"
+          className="p-1 rounded text-gray-400 hover:text-white"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
