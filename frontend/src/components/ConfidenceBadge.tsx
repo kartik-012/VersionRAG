@@ -42,14 +42,21 @@ export const ConfidenceBadge: React.FC<ConfidenceBadgeProps> = ({
   };
 
   const current = configs[level] || configs.moderate;
+  const percentage = score !== undefined ? Math.round(score * 100) : null;
+  const ariaLabel = percentage !== null ? `${current.label}: ${percentage}%` : current.label;
 
   return (
     <div className="inline-flex flex-col gap-1">
-      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${current.color}`}>
+      <div
+        role="status"
+        aria-label={ariaLabel}
+        title={reason || ariaLabel}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${current.color}`}
+      >
         {current.icon}
         <span>{current.label}</span>
-        {score !== undefined && (
-          <span className="font-mono ml-1 opacity-75">({Math.round(score * 100)}%)</span>
+        {percentage !== null && (
+          <span className="font-mono ml-1 opacity-75">({percentage}%)</span>
         )}
       </div>
       {showExplanation && reason && (
