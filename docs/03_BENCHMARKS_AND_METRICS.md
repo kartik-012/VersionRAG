@@ -15,7 +15,7 @@ The following benchmark results are generated across **8 multi-version test arch
 │   🎯 Retrieval Precision @ k=6:       98.4%   (vs. 41.7% Baseline)          │
 │   🕵️ Silent Change Detection Rate:    94.2%   (vs.  0.0% Baseline)          │
 │   ⚡ Avg Vector Query Latency:         5.4ms  (HNSW 1536-dim Index)         │
-│   🧪 Automated Test Suite:            46/46   (100% Passing Unit & E2E)     │
+│   🧪 Automated Test Suite:            64/64   (100% Passing Unit & E2E)     │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
