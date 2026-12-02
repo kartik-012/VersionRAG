@@ -14,6 +14,16 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple, Any
 
 
+def normalize_symbol_name(raw_symbol: str) -> str:
+    """Normalizes an API symbol name by stripping markdown ticks, trailing parens, and whitespace."""
+    if not raw_symbol:
+        return ""
+    cleaned = raw_symbol.strip().strip("`").strip()
+    if cleaned.endswith("()"):
+        cleaned = cleaned[:-2].strip()
+    return cleaned
+
+
 @dataclass
 class ParamASTNode:
     """Represents a single parsed parameter (`ParamNode`) in a function or OpenAPI endpoint."""
