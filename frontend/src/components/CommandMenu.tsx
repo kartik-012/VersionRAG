@@ -39,20 +39,35 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({ isOpen, onClose, onNav
   const filtered = actions.filter((a) => a.label.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center pt-24 px-4">
-      <div className="bg-surface border border-surface-border w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center pt-24 px-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface border border-surface-border w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Search Input */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-surface-border">
           <Search className="w-4 h-4 text-gray-400" />
           <input
             type="text"
+            aria-label="Search commands"
             placeholder="Type a command or jump to screen..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
             className="w-full bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none"
           />
-          <button onClick={onClose} className="text-gray-500 hover:text-white">
+          <button
+            onClick={onClose}
+            aria-label="Close command menu"
+            title="Close (Esc)"
+            className="text-gray-500 hover:text-white"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
