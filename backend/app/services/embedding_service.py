@@ -14,7 +14,7 @@ import math
 import hashlib
 import re
 from collections import OrderedDict
-from typing import List, Dict, Set, Optional
+from typing import List, Dict, Set, Optional, Any
 import httpx
 import numpy as np
 from app.core.config import settings
@@ -248,6 +248,21 @@ class EmbeddingService:
     def get_batch_embeddings(self, texts: List[str]) -> List[List[float]]:
         """Generate embeddings in batch."""
         return [self.get_embedding(t) for t in texts]
+
+    def get_cache_stats(self) -> Dict[str, Any]:
+        """Return current LRU embedding cache occupancy and active tier metadata."""
+        return {
+            "entries": len(self._cache),
+            "max_size": self._max_cache_size,
+            "dimension": self.dimension,
+            "provider": self.provider_name,
+        }
+
+    def clear_cache(self) -> int:
+        """Clear all cached embeddings and return the number of evicted entries."""
+        count = len(self._cache)
+        self._cache.clear()
+        return count
 
     @property
     def provider_name(self) -> str:
