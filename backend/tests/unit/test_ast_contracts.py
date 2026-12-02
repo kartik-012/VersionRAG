@@ -6,6 +6,7 @@ from app.services.ast_parser_service import (
     FunctionASTNode,
     ASTContractDiff,
     ast_signature_parser,
+    normalize_symbol_name,
 )
 
 
@@ -78,3 +79,11 @@ def test_ast_contract_diff_markdown_table():
 
     # Empty diff list handling
     assert ASTContractDiff.format_markdown_table([]) == "_No contract mutations detected._"
+
+
+def test_normalize_symbol_name():
+    """Validates normalize_symbol_name strips markdown formatting and empty parens."""
+    assert normalize_symbol_name("  `assert.deepStrictEqual()`  ") == "assert.deepStrictEqual"
+    assert normalize_symbol_name("`fs.promises.readFile`") == "fs.promises.readFile"
+    assert normalize_symbol_name("server.closeAllConnections()") == "server.closeAllConnections"
+    assert normalize_symbol_name("") == ""
