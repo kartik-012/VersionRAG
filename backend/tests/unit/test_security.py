@@ -87,3 +87,20 @@ def test_get_token_remaining_seconds():
     assert get_token_remaining_seconds(expired_tok, expected_type="access") == 0
     assert get_token_remaining_seconds("not.a.valid.jwt") == 0
 
+
+def test_rate_limiter_remaining_attempts():
+    """Validates remaining attempt tracking and floor-at-zero clamping."""
+    from app.core.rate_limit import RateLimiter
+
+    limiter = RateLimiter(redis_url=None)
+    key = "otp:test@versionrag.dev"
+    limiter.reset(key)
+
+    assert limiter.get_remaining_attempts(key, max_attempts=3, window_seconds=60) == 3
+    limiter.record_attempt(key)
+    assert limiter.get_remaining_attempts(key, max_attempts=3, window_seconds=60) == 2
+    limiter.record_attempt(key)
+    limiter.record_attempt(key)
+    limiter.record_attempt(key)
+    assert limiter.get_remaining_attempts(key, max_attempts=3, window_seconds=60) == 0
+
