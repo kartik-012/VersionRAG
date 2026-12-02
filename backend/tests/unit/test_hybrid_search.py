@@ -250,3 +250,26 @@ def test_compute_rrf_score():
     assert raw_weighted > 0.0
 
 
+def test_embedding_service_cache_and_cosine_similarity():
+    """Validates EmbeddingService cache occupancy reporting, eviction, and cosine math."""
+    from app.services.embedding_service import EmbeddingService
+
+    svc = EmbeddingService(dimension=128, max_cache_size=16)
+    v1 = svc.get_embedding("assert.deepStrictEqual checks prototype equality")
+    v2 = svc.get_embedding("assert.deepStrictEqual checks prototype equality")
+    assert v1 == v2
+    assert len(v1) == 128
+
+    stats = svc.get_cache_stats()
+    assert stats["entries"] == 1
+    assert stats["max_size"] == 16
+    assert stats["dimension"] == 128
+
+    assert round(EmbeddingService.cosine_similarity(v1, v2), 4) == 1.0
+    assert EmbeddingService.cosine_similarity([], v1) == 0.0
+
+    evicted = svc.clear_cache()
+    assert evicted == 1
+    assert svc.get_cache_stats()["entries"] == 0
+
+
