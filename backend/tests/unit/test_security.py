@@ -2,6 +2,7 @@ from datetime import timedelta
 from app.core.security import (
     get_password_hash, verify_password,
     create_token, decode_token, is_token_expired,
+    get_token_remaining_seconds,
     create_access_token, create_refresh_token
 )
 
@@ -70,4 +71,19 @@ def test_access_token_payload_claims():
     assert payload.get("type") == "access"
     assert "exp" in payload
     assert "iat" in payload
+
+
+def test_get_token_remaining_seconds():
+    """Validates remaining lifetime calculation for active, expired, and mismatched tokens."""
+    valid_tok = create_token(subject="user_123", token_type="access", expires_delta=timedelta(minutes=5))
+    remaining = get_token_remaining_seconds(valid_tok, expected_type="access")
+    assert 250 <= remaining <= 300
+
+    # Wrong token type returns 0
+    assert get_token_remaining_seconds(valid_tok, expected_type="refresh") == 0
+
+    # Expired token returns 0
+    expired_tok = create_token(subject="user_123", token_type="access", expires_delta=timedelta(seconds=-5))
+    assert get_token_remaining_seconds(expired_tok, expected_type="access") == 0
+    assert get_token_remaining_seconds("not.a.valid.jwt") == 0
 
