@@ -81,3 +81,12 @@ def decode_token(token: str, expected_type: str) -> Optional[Dict[str, Any]]:
 def is_token_expired(token: str, expected_type: str = "access") -> bool:
     """Return True if a token is expired, invalid, or type-mismatched."""
     return decode_token(token, expected_type=expected_type) is None
+
+
+def get_token_remaining_seconds(token: str, expected_type: str = "access") -> int:
+    """Return remaining lifetime in seconds for a valid token, or 0 if expired/invalid."""
+    payload = decode_token(token, expected_type=expected_type)
+    if not payload or "exp" not in payload:
+        return 0
+    remaining = float(payload["exp"]) - datetime.now(timezone.utc).timestamp()
+    return max(0, int(remaining))
