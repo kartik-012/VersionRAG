@@ -5,6 +5,18 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ---
 
+## [1.5.1] - 2026-12-02
+
+### Added
+- **JWT Remaining Lifetime Inspector (`get_token_remaining_seconds`)**: Computes remaining validity seconds with safe zero clamping for expired, invalid, or mismatched tokens.
+- **Rate Limiter Remaining Quota Inspector (`RateLimiter.get_remaining_attempts`)**: Exposes remaining sliding-window attempts via a shared Redis/memory count helper.
+- **Embedding Cache Telemetry & Eviction (`EmbeddingService.get_cache_stats`, `clear_cache`)**: Reports active LRU cache entries, dimension, and provider tier with manual cache reset support.
+- **AST Symbol Normalization (`normalize_symbol_name`)**: Strips markdown backticks and empty trailing parentheses for uniform AST node matching.
+- **Accessible Modal & Inspector Controls**: Added ARIA dialog roles, Escape-to-close handling, and accessible labels across `ConfidenceBadge`, `EvidenceDrawer`, and `CommandMenu`.
+- **Benchmark Documentation Sync**: Updated test suite count (`64/64` unit and integration tests passing) in benchmark documentation.
+
+---
+
 ## [1.5.0] - 2026-11-18
 
 ### Added
