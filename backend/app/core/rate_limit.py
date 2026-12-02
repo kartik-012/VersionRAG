@@ -39,12 +39,8 @@ class RateLimiter:
     def active_backend(self) -> str:
         return "redis_zset" if self._redis_client is not None else "in_memory_sliding_window"
 
-    def is_rate_limited(
-        self,
-        key: str,
-        max_attempts: int = settings.RATE_LIMIT_LOGIN_MAX_ATTEMPTS,
-        window_seconds: int = settings.RATE_LIMIT_LOGIN_WINDOW_SECONDS,
-    ) -> bool:
+    def _get_active_attempt_count(self, key: str, window_seconds: int) -> int:
+        """Count attempts within the active sliding window across Redis or memory."""
         now = time.time()
         window_start = now - window_seconds
 
@@ -55,14 +51,32 @@ class RateLimiter:
                 pipe.zremrangebyscore(redis_key, 0, window_start)
                 pipe.zcard(redis_key)
                 _, current_count = pipe.execute()
-                return int(current_count) >= max_attempts
+                return int(current_count)
             except Exception:
                 self._redis_client = None
 
         with self._lock:
             timestamps = [t for t in self._memory_store[key] if t > window_start]
             self._memory_store[key] = timestamps
-            return len(timestamps) >= max_attempts
+            return len(timestamps)
+
+    def is_rate_limited(
+        self,
+        key: str,
+        max_attempts: int = settings.RATE_LIMIT_LOGIN_MAX_ATTEMPTS,
+        window_seconds: int = settings.RATE_LIMIT_LOGIN_WINDOW_SECONDS,
+    ) -> bool:
+        return self._get_active_attempt_count(key, window_seconds) >= max_attempts
+
+    def get_remaining_attempts(
+        self,
+        key: str,
+        max_attempts: int = settings.RATE_LIMIT_LOGIN_MAX_ATTEMPTS,
+        window_seconds: int = settings.RATE_LIMIT_LOGIN_WINDOW_SECONDS,
+    ) -> int:
+        """Return remaining attempts before the sliding-window rate limit triggers."""
+        used = self._get_active_attempt_count(key, window_seconds)
+        return max(0, max_attempts - used)
 
     def record_attempt(
         self,
