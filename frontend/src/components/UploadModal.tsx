@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2, X, Cpu } from 'lucide-react';
 import { api } from '../lib/api';
 
@@ -29,6 +29,15 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   const [stageProgress, setStageProgress] = useState<number>(0);
   const [jobTelemetry, setJobTelemetry] = useState<Record<string, any>>({});
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || isUploading) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isUploading, onClose]);
 
   if (!isOpen) return null;
 
@@ -96,11 +105,24 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   const resolvedIdx = activeMilestoneIdx === -1 ? PIPELINE_MILESTONES.length - 1 : activeMilestoneIdx;
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-surface border border-surface-border w-full max-w-lg rounded-xl shadow-2xl p-6 relative">
+    <div
+      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={() => {
+        if (!isUploading) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Upload Document Version"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface border border-surface-border w-full max-w-lg rounded-xl shadow-2xl p-6 relative"
+      >
         <button
           onClick={onClose}
           disabled={isUploading}
+          aria-label="Close upload modal"
+          title="Close (Esc)"
           className="absolute top-4 right-4 text-gray-400 hover:text-white"
         >
           <X className="w-5 h-5" />
