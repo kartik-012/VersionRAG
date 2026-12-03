@@ -423,23 +423,12 @@ class CodeScannerService:
         silent_lines = sum(1 for f in line_findings if f["is_silent"])
         deprecated_lines = sum(1 for f in line_findings if f["change_type"] == "deprecated")
 
-        # Calculate Compatibility Score (0 - 100%) and Risk Level
-        penalty = (
-            breaking_lines * 28
-            + silent_lines * 18
-            + deprecated_lines * 12
-            + max(0, len(line_findings) - breaking_lines - deprecated_lines) * 8
+        compatibility_score, risk_level = self.compute_compatibility_score(
+            breaking_lines=breaking_lines,
+            silent_lines=silent_lines,
+            deprecated_lines=deprecated_lines,
+            total_findings=len(line_findings),
         )
-        compatibility_score = max(0, min(100, 100 - penalty))
-
-        if breaking_lines >= 2 or (breaking_lines >= 1 and silent_lines >= 1):
-            risk_level = "CRITICAL"
-        elif breaking_lines >= 1 or silent_lines >= 1 or deprecated_lines >= 2:
-            risk_level = "HIGH"
-        elif len(line_findings) >= 1:
-            risk_level = "MODERATE"
-        else:
-            risk_level = "SAFE"
 
         return {
             "from_tag": from_tag,
@@ -458,6 +447,34 @@ class CodeScannerService:
             "refactored_code": refactored_code,
             "unified_diff": unified_diff,
         }
+
+    @staticmethod
+    def compute_compatibility_score(
+        breaking_lines: int,
+        silent_lines: int,
+        deprecated_lines: int,
+        total_findings: int,
+    ) -> Tuple[int, str]:
+        """Compute bounded 0-100 compatibility score and risk grade from line finding tallies."""
+        other_findings = max(0, total_findings - breaking_lines - deprecated_lines)
+        penalty = (
+            breaking_lines * 28
+            + silent_lines * 18
+            + deprecated_lines * 12
+            + other_findings * 8
+        )
+        score = max(0, min(100, 100 - penalty))
+
+        if breaking_lines >= 2 or (breaking_lines >= 1 and silent_lines >= 1):
+            risk_level = "CRITICAL"
+        elif breaking_lines >= 1 or silent_lines >= 1 or deprecated_lines >= 2:
+            risk_level = "HIGH"
+        elif total_findings >= 1:
+            risk_level = "MODERATE"
+        else:
+            risk_level = "SAFE"
+
+        return score, risk_level
 
 
 code_scanner_service = CodeScannerService()
