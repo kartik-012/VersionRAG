@@ -32,3 +32,8 @@ class VersionComparisonResponse(BaseModel):
     summary: Dict[str, int]  # e.g. {"added": 3, "modified": 2, "removed": 1, "deprecated": 1, "breaking": 1, "silent": 1}
     changes: List[DocumentChangeRead]
     unified_diff: Optional[str] = None
+
+    @property
+    def has_breaking_changes(self) -> bool:
+        """Return True if any summary count or change item flags a breaking change."""
+        return self.summary.get("breaking", 0) > 0 or any(c.is_breaking for c in self.changes)
