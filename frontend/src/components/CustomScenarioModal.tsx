@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Play, Sparkles, X, PlusCircle, AlertCircle } from 'lucide-react';
 import { api } from '../lib/api';
 
@@ -23,6 +23,15 @@ export const CustomScenarioModal: React.FC<CustomScenarioModalProps> = ({
   const [archetype, setArchetype] = useState('version_specific_query');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || loading) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, onClose]);
 
   if (!isOpen) return null;
 
@@ -50,9 +59,26 @@ export const CustomScenarioModal: React.FC<CustomScenarioModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-surface border border-surface-border w-full max-w-lg rounded-2xl shadow-2xl p-6 relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white">
+    <div
+      className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={() => {
+        if (!loading) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Design Custom Evaluation Benchmark Scenario"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface border border-surface-border w-full max-w-lg rounded-2xl shadow-2xl p-6 relative"
+      >
+        <button
+          onClick={onClose}
+          disabled={loading}
+          aria-label="Close custom scenario modal"
+          title="Close (Esc)"
+          className="absolute top-4 right-4 text-gray-400 hover:text-white"
+        >
           <X className="w-5 h-5" />
         </button>
 
