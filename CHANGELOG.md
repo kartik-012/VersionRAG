@@ -5,6 +5,17 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ---
 
+## [1.5.2] - 2026-12-03
+
+### Added
+- **Retrieval Scope Validation (`QueryRequest.validate_scope`)**: Enforces valid retrieval scopes (`current`, `specific`, `compare`, `all`, `temporal`) with automatic case normalization.
+- **Runtime BYOK Key Clearing (`LLMProviderService.clear_provider_key`)**: Clears provider keys cleanly and falls back safely to the deterministic offline synthesis engine.
+- **Compatibility Score Engine (`CodeScannerService.compute_compatibility_score`)**: Extracted deterministic 0–100% compatibility scoring and risk grade classifier (`CRITICAL`, `HIGH`, `MODERATE`, `SAFE`).
+- **Breaking Change Flag Property (`VersionComparisonResponse.has_breaking_changes`)**: Schema convenience property checking both summary tallies and line change flags.
+- **Badge & Modal Accessibility**: Added ARIA dialog roles, Escape-to-close handlers (guarded during active uploads/submissions), and accessible status labels to `ChangeBadge`, `UploadModal`, and `CustomScenarioModal`.
+
+---
+
 ## [1.5.1] - 2026-12-02
 
 ### Added
