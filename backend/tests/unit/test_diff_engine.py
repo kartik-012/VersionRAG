@@ -344,6 +344,17 @@ def test_diff_service_summarize_change_counts():
     assert summary["modified"] == 1
 
 
+def test_code_scanner_compute_compatibility_score():
+    """Validates CodeScannerService.compute_compatibility_score grading and clamping."""
+    from app.services.code_scanner_service import CodeScannerService
+
+    assert CodeScannerService.compute_compatibility_score(0, 0, 0, 0) == (100, "SAFE")
+    assert CodeScannerService.compute_compatibility_score(0, 0, 1, 1) == (88, "MODERATE")
+    assert CodeScannerService.compute_compatibility_score(1, 0, 0, 1) == (72, "HIGH")
+    assert CodeScannerService.compute_compatibility_score(1, 1, 0, 2) == (46, "CRITICAL")
+    assert CodeScannerService.compute_compatibility_score(5, 3, 2, 10) == (0, "CRITICAL")
+
+
 
 
 
