@@ -156,3 +156,16 @@ def test_evaluation_service_f1_metrics():
     assert EvaluationService.calculate_macro_f1([]) == 0.0
 
 
+def test_query_request_scope_validation():
+    """Validates QueryRequest.scope normalization and rejection of invalid modes."""
+    import pytest
+    from pydantic import ValidationError
+    from app.schemas.rag import QueryRequest
+
+    req = QueryRequest(question="What changed in v15?", project_id="proj-1", scope="  COMPARE  ")
+    assert req.scope == "compare"
+
+    with pytest.raises(ValidationError):
+        QueryRequest(question="What changed in v15?", project_id="proj-1", scope="invalid_scope")
+
+
