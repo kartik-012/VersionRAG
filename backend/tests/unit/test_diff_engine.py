@@ -355,6 +355,29 @@ def test_code_scanner_compute_compatibility_score():
     assert CodeScannerService.compute_compatibility_score(5, 3, 2, 10) == (0, "CRITICAL")
 
 
+def test_version_comparison_response_has_breaking_changes():
+    """Validates VersionComparisonResponse.has_breaking_changes flag evaluation."""
+    from app.schemas.change import VersionComparisonResponse
+
+    safe_resp = VersionComparisonResponse(
+        document_id="doc-1",
+        from_version_tag="v14.0.0",
+        to_version_tag="v15.0.0",
+        summary={"added": 2, "breaking": 0},
+        changes=[],
+    )
+    assert safe_resp.has_breaking_changes is False
+
+    breaking_resp = VersionComparisonResponse(
+        document_id="doc-1",
+        from_version_tag="v14.0.0",
+        to_version_tag="v15.0.0",
+        summary={"added": 1, "breaking": 1},
+        changes=[],
+    )
+    assert breaking_resp.has_breaking_changes is True
+
+
 
 
 
