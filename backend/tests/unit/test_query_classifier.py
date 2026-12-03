@@ -169,3 +169,18 @@ def test_query_request_scope_validation():
         QueryRequest(question="What changed in v15?", project_id="proj-1", scope="invalid_scope")
 
 
+def test_llm_provider_service_switch_and_clear():
+    """Validates LLMProviderService runtime switching, masking, and key clearing fallback."""
+    from app.services.llm_provider_service import LLMProviderService
+
+    svc = LLMProviderService()
+    cfg = svc.update_config(provider="openai", api_key="sk-test-1234567890abcd", model_name="gpt-4o-mini")
+    assert cfg["active_provider"] == "openai"
+    assert cfg["masked_api_key"] == "sk-t...abcd"
+    assert "openai" in cfg["configured_providers"]
+
+    cleared = svc.clear_provider_key("openai")
+    assert cleared["active_provider"] == "local_deterministic"
+    assert "openai" not in cleared["configured_providers"]
+
+
