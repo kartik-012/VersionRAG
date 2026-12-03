@@ -17,6 +17,9 @@ class CitationRead(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+VALID_QUERY_SCOPES = {"current", "specific", "compare", "all", "temporal"}
+
+
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=2000)
     project_id: str
@@ -31,6 +34,14 @@ class QueryRequest(BaseModel):
         cleaned = " ".join(v.strip().split())
         if len(cleaned) < 2:
             raise ValueError("Question must contain at least 2 characters after whitespace trimming.")
+        return cleaned
+
+    @field_validator("scope")
+    @classmethod
+    def validate_scope(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if cleaned not in VALID_QUERY_SCOPES:
+            raise ValueError(f"Unsupported scope '{v}'. Valid scopes: {sorted(VALID_QUERY_SCOPES)}")
         return cleaned
 
 class MessageRead(BaseModel):
