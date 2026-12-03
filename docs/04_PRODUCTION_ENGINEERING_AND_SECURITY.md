@@ -94,4 +94,11 @@ Additionally, every incoming API request is tagged with an `X-Process-Time-Ms` r
 
 ---
 
+## 6. Runtime LLM Configuration & Request Hardening
+
+- **Masked BYOK Key Inspection**: `LLMProviderService` stores runtime provider API keys isolated in memory, exposes only `4...4` masked identifiers over `GET /api/v1/health/llm-config`, and supports reverting to the deterministic offline engine via `clear_provider_key()`.
+- **Strict Query Scope Validation**: `QueryRequest` validates and normalizes retrieval `scope` values (`current`, `specific`, `compare`, `all`, `temporal`) before dispatching SQL-partitioned vector lookups.
+
+---
+
 👉 *Continue to [05. Interview Deep Dive](05_INTERVIEW_DEEP_DIVE.md).*
