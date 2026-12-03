@@ -123,6 +123,25 @@ class LLMProviderService:
 
         return self.get_config()
 
+    def clear_provider_key(self, provider: str) -> Dict[str, Any]:
+        """Remove a stored API key for `provider` and revert to local_deterministic if active."""
+        provider_clean = provider.strip().lower()
+        self._api_keys.pop(provider_clean, None)
+
+        if provider_clean == "gemini":
+            settings.GEMINI_API_KEY = None
+        elif provider_clean == "openai":
+            settings.OPENAI_API_KEY = None
+        elif provider_clean == "anthropic":
+            settings.ANTHROPIC_API_KEY = None
+
+        if self._active_provider == provider_clean:
+            self._active_provider = "local_deterministic"
+            self._active_model = "VersionRAG-v1-Deterministic"
+            settings.USE_MOCK_AI_IF_NO_KEY = True
+
+        return self.get_config()
+
     def generate_live_answer(
         self,
         question: str,
