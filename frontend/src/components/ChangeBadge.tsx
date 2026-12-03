@@ -16,7 +16,12 @@ export const ChangeBadge: React.FC<ChangeBadgeProps> = ({
 }) => {
   if (isBreaking) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-500/30">
+      <span
+        role="status"
+        aria-label="Breaking API change"
+        title="Breaking API change requiring migration"
+        className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-500/30"
+      >
         <ShieldAlert className="w-3 h-3 text-fuchsia-400" />
         Breaking
       </span>
@@ -25,7 +30,12 @@ export const ChangeBadge: React.FC<ChangeBadgeProps> = ({
 
   if (isSilent) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30">
+      <span
+        role="status"
+        aria-label="Silent behavioral change"
+        title="Undocumented behavioral change detected via AST diff"
+        className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 border border-purple-500/30"
+      >
         <EyeOff className="w-3 h-3 text-purple-400" />
         Silent Change
       </span>
@@ -68,7 +78,12 @@ export const ChangeBadge: React.FC<ChangeBadgeProps> = ({
   const item = config[type] || config.modified;
 
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded border ${item.color}`}>
+    <span
+      role="status"
+      aria-label={`Change type: ${item.label}`}
+      title={`Change type: ${item.label}`}
+      className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded border ${item.color}`}
+    >
       {item.icon}
       {item.label}
     </span>
