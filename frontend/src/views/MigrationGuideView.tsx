@@ -158,8 +158,14 @@ export const MigrationGuideView: React.FC<MigrationGuideViewProps> = ({ document
           </div>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center bg-surface-subtle p-1 rounded-xl border border-surface-border">
+          <div
+            role="tablist"
+            aria-label="Migration studio modes"
+            className="flex items-center bg-surface-subtle p-1 rounded-xl border border-surface-border"
+          >
             <button
+              role="tab"
+              aria-selected={activeTab === 'scanner'}
               onClick={() => setActiveTab('scanner')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeTab === 'scanner'
@@ -171,6 +177,8 @@ export const MigrationGuideView: React.FC<MigrationGuideViewProps> = ({ document
               <span>Live Codebase Scanner</span>
             </button>
             <button
+              role="tab"
+              aria-selected={activeTab === 'guide'}
               onClick={() => setActiveTab('guide')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
                 activeTab === 'guide'
@@ -191,6 +199,7 @@ export const MigrationGuideView: React.FC<MigrationGuideViewProps> = ({ document
             <select
               value={selectedDocId}
               onChange={(e) => setSelectedDocId(e.target.value)}
+              aria-label="Select document family for migration"
               className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
             >
               {documents.map((d) => (
@@ -206,6 +215,7 @@ export const MigrationGuideView: React.FC<MigrationGuideViewProps> = ({ document
             <select
               value={fromVersionId}
               onChange={(e) => setFromVersionId(e.target.value)}
+              aria-label="Select source version"
               className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary font-mono"
             >
               {selectedDoc?.versions.map((v) => (
@@ -221,6 +231,7 @@ export const MigrationGuideView: React.FC<MigrationGuideViewProps> = ({ document
             <select
               value={toVersionId}
               onChange={(e) => setToVersionId(e.target.value)}
+              aria-label="Select target upgrade version"
               className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary font-mono"
             >
               {selectedDoc?.versions.map((v) => (
