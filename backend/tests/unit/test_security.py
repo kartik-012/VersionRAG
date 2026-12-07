@@ -104,3 +104,16 @@ def test_rate_limiter_remaining_attempts():
     limiter.record_attempt(key)
     assert limiter.get_remaining_attempts(key, max_attempts=3, window_seconds=60) == 0
 
+
+def test_email_service_otp_and_synthetic_domains():
+    """Validates numeric OTP generation and synthetic test domain classification."""
+    from app.services.email_service import EmailService
+
+    otp = EmailService.generate_otp(length=6)
+    assert len(otp) == 6
+    assert otp.isdigit()
+
+    assert EmailService.is_synthetic_address("demo@versionrag.dev") is True
+    assert EmailService.is_synthetic_address("user@example.com") is True
+    assert EmailService.is_synthetic_address("realuser@gmail.com") is False
+
