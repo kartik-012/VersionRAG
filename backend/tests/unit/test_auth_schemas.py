@@ -78,3 +78,25 @@ def test_password_reset_confirm_policy():
         PasswordResetConfirm(token="tok-abc", new_password="NoDigitsPassword")
 
 
+def test_workspace_read_role_properties():
+    """Validates WorkspaceRead.is_owner and can_manage role hierarchy delegation."""
+    from datetime import datetime, timezone
+    from app.models.workspace import WorkspaceRole
+    from app.schemas.workspace import WorkspaceRead
+
+    now = datetime.now(timezone.utc)
+    owner_ws = WorkspaceRead(
+        id="ws-1", name="Core", slug="core", created_at=now, updated_at=now, current_user_role=WorkspaceRole.OWNER
+    )
+    assert owner_ws.is_owner is True
+    assert owner_ws.can_manage is True
+
+    member_ws = owner_ws.model_copy(update={"current_user_role": WorkspaceRole.MEMBER})
+    assert member_ws.is_owner is False
+    assert member_ws.can_manage is False
+
+    anon_ws = owner_ws.model_copy(update={"current_user_role": None})
+    assert anon_ws.is_owner is False
+    assert anon_ws.can_manage is False
+
+
