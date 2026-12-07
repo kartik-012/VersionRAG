@@ -61,3 +61,18 @@ class EvaluationRunRead(BaseModel):
     results: List[EvaluationResultRead] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+    @property
+    def precision_recall_f1(self) -> float:
+        """Compute harmonic F1 score from retrieval_precision and retrieval_recall."""
+        p, r = float(self.retrieval_precision), float(self.retrieval_recall)
+        if p <= 0.0 or r <= 0.0:
+            return 0.0
+        return round(2.0 * (p * r) / (p + r), 4)
+
+    @property
+    def scenario_pass_rate(self) -> float:
+        """Return ratio of passed_scenarios to total_scenarios."""
+        if self.total_scenarios <= 0:
+            return 0.0
+        return round(self.passed_scenarios / self.total_scenarios, 4)
