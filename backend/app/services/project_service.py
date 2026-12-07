@@ -35,32 +35,30 @@ class ProjectService:
         return res
 
     @staticmethod
-    def list_workspace_projects(db: Session, workspace: Workspace) -> List[ProjectRead]:
-        projects = db.query(Project).filter(Project.workspace_id == workspace.id).all()
-        result = []
-        for p in projects:
-            docs = p.documents
-            versions_count = sum(len(d.versions) for d in docs)
-            changes_count = db.query(DocumentChange).join(Document, DocumentChange.document_id == Document.id).filter(Document.project_id == p.id).count()
-            
-            item = ProjectRead.model_validate(p)
-            item.documents_count = len(docs)
-            item.versions_count = versions_count
-            item.changes_count = changes_count
-            result.append(item)
-        return result
-
-    @staticmethod
-    def get_project_detail(db: Session, project: Project) -> ProjectRead:
+    def _build_project_read(db: Session, project: Project) -> ProjectRead:
+        """Hydrate a Project ORM record with document, version, and diff counts."""
         docs = project.documents
         versions_count = sum(len(d.versions) for d in docs)
-        changes_count = db.query(DocumentChange).join(Document, DocumentChange.document_id == Document.id).filter(Document.project_id == project.id).count()
-
+        changes_count = (
+            db.query(DocumentChange)
+            .join(Document, DocumentChange.document_id == Document.id)
+            .filter(Document.project_id == project.id)
+            .count()
+        )
         item = ProjectRead.model_validate(project)
         item.documents_count = len(docs)
         item.versions_count = versions_count
         item.changes_count = changes_count
         return item
+
+    @staticmethod
+    def list_workspace_projects(db: Session, workspace: Workspace) -> List[ProjectRead]:
+        projects = db.query(Project).filter(Project.workspace_id == workspace.id).all()
+        return [ProjectService._build_project_read(db, p) for p in projects]
+
+    @staticmethod
+    def get_project_detail(db: Session, project: Project) -> ProjectRead:
+        return ProjectService._build_project_read(db, project)
 
     @staticmethod
     def update_project(db: Session, project: Project, project_in: ProjectUpdate) -> ProjectRead:
