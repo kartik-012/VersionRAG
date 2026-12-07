@@ -64,3 +64,17 @@ def test_slugify_project_name():
     assert slugify_project_name("") == "project"
 
 
+def test_password_reset_confirm_policy():
+    """Validates PasswordResetConfirm enforces shared uppercase and digit password rules."""
+    from app.schemas.auth import PasswordResetConfirm
+
+    valid = PasswordResetConfirm(token="tok-abc", new_password="ResetPassword123")
+    assert valid.token == "tok-abc"
+
+    with pytest.raises(ValidationError):
+        PasswordResetConfirm(token="tok-abc", new_password="alllowercase123")
+
+    with pytest.raises(ValidationError):
+        PasswordResetConfirm(token="tok-abc", new_password="NoDigitsPassword")
+
+
