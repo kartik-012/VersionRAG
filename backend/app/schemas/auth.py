@@ -4,6 +4,15 @@ from typing import Optional
 from datetime import datetime
 
 
+def validate_password_policy(password: str) -> str:
+    """Enforce uppercase and numeric digit requirements for user passwords."""
+    if not re.search(r"[A-Z]", password):
+        raise ValueError("Password must contain at least one uppercase letter")
+    if not re.search(r"[0-9]", password):
+        raise ValueError("Password must contain at least one digit")
+    return password
+
+
 class UserBase(BaseModel):
     email: EmailStr
     full_name: str = Field(..., min_length=2, max_length=255)
@@ -13,12 +22,9 @@ class UserCreate(UserBase):
     password: str = Field(..., min_length=10, max_length=128)
 
     @field_validator("password")
+    @classmethod
     def validate_password_strength(cls, v: str) -> str:
-        if not re.search(r"[A-Z]", v):
-            raise ValueError("Password must contain at least one uppercase letter")
-        if not re.search(r"[0-9]", v):
-            raise ValueError("Password must contain at least one digit")
-        return v
+        return validate_password_policy(v)
 
 
 class UserLogin(BaseModel):
@@ -53,12 +59,9 @@ class PasswordResetConfirm(BaseModel):
     new_password: str = Field(..., min_length=10, max_length=128)
 
     @field_validator("new_password")
+    @classmethod
     def validate_password_strength(cls, v: str) -> str:
-        if not re.search(r"[A-Z]", v):
-            raise ValueError("Password must contain at least one uppercase letter")
-        if not re.search(r"[0-9]", v):
-            raise ValueError("Password must contain at least one digit")
-        return v
+        return validate_password_policy(v)
 
 
 class EmailVerifyRequest(BaseModel):
