@@ -184,3 +184,36 @@ def test_llm_provider_service_switch_and_clear():
     assert "openai" not in cleared["configured_providers"]
 
 
+def test_evaluation_run_read_computed_properties():
+    """Validates EvaluationRunRead.precision_recall_f1 and scenario_pass_rate."""
+    from datetime import datetime, timezone
+    from app.schemas.evaluation import EvaluationRunRead
+
+    run = EvaluationRunRead(
+        id="run-1",
+        workspace_id="ws-1",
+        project_id="proj-1",
+        name="Benchmark v1",
+        dataset_name="Standard-v1",
+        status="completed",
+        naive_rag_accuracy=0.6,
+        version_aware_accuracy=0.9,
+        versionrag_accuracy=0.9,
+        naive_rag_faithfulness=0.55,
+        versionrag_faithfulness=0.94,
+        retrieval_precision=0.9,
+        retrieval_recall=0.7,
+        silent_change_detection_rate=0.95,
+        average_latency_ms=4.8,
+        total_scenarios=10,
+        passed_scenarios=9,
+        created_at=datetime.now(timezone.utc),
+    )
+    assert run.precision_recall_f1 == 0.7875
+    assert run.scenario_pass_rate == 0.9
+
+    zero_run = run.model_copy(update={"retrieval_precision": 0.0, "total_scenarios": 0, "passed_scenarios": 0})
+    assert zero_run.precision_recall_f1 == 0.0
+    assert zero_run.scenario_pass_rate == 0.0
+
+
