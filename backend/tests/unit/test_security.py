@@ -117,3 +117,12 @@ def test_email_service_otp_and_synthetic_domains():
     assert EmailService.is_synthetic_address("user@example.com") is True
     assert EmailService.is_synthetic_address("realuser@gmail.com") is False
 
+
+def test_email_service_mask_email():
+    """Validates EmailService.mask_email hides local-part characters safely."""
+    from app.services.email_service import EmailService
+
+    assert EmailService.mask_email("engineer@versionrag.dev") == "e******r@versionrag.dev"
+    assert EmailService.mask_email("ab@example.com") == "**@example.com"
+    assert EmailService.mask_email("invalid-address") == "***"
+
