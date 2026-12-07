@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft, FileText, Bookmark, Hash,
-  Search, Layers, Sparkles, GitCompare
+  Search, Layers, Sparkles, GitCompare, Copy, Check
 } from 'lucide-react';
 import { Document, DocumentVersion } from '../types';
 import { VersionBadge } from '../components/VersionBadge';
@@ -26,6 +26,15 @@ export const VersionDetailView: React.FC<VersionDetailViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [copiedContent, setCopiedContent] = useState(false);
+
+  const handleCopyContent = () => {
+    if (fullVersion.raw_content) {
+      navigator.clipboard.writeText(fullVersion.raw_content);
+      setCopiedContent(true);
+      setTimeout(() => setCopiedContent(false), 2000);
+    }
+  };
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -60,6 +69,7 @@ export const VersionDetailView: React.FC<VersionDetailViewProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
+            aria-label="Back to Documents"
             className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-surface-hover transition"
             title="Back to Documents"
           >
@@ -77,6 +87,21 @@ export const VersionDetailView: React.FC<VersionDetailViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {fullVersion.raw_content && (
+            <button
+              onClick={handleCopyContent}
+              aria-label="Copy version content"
+              title="Copy full document content"
+              className="px-3 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-hover border border-surface-border text-gray-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition"
+            >
+              {copiedContent ? (
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+              <span>{copiedContent ? 'Copied' : 'Copy'}</span>
+            </button>
+          )}
           {onCompareWithPrevious && fullVersion.previous_version_id && (
             <button
               onClick={onCompareWithPrevious}
@@ -107,7 +132,7 @@ export const VersionDetailView: React.FC<VersionDetailViewProps> = ({
             <Hash className="w-3.5 h-3.5 text-primary" />
             Table of Contents
           </h4>
-          <nav className="space-y-1.5">
+          <nav aria-label="Document table of contents" className="space-y-1.5">
             {toc.map((item, idx) => (
               <a
                 key={idx}
