@@ -44,12 +44,17 @@ class EmailService:
 
 
     @staticmethod
+    def is_synthetic_address(to_email: str) -> bool:
+        """Returns True if email targets a synthetic/reserved test domain."""
+        lower_addr = (to_email or "").strip().lower()
+        return any(lower_addr.endswith(dom) for dom in _SYNTHETIC_TEST_DOMAINS)
+
+    @staticmethod
     def _is_test_or_synthetic_recipient(to_email: str) -> bool:
         """Returns True if running inside pytest or targeting a synthetic test domain."""
         if "pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST"):
             return True
-        lower_addr = (to_email or "").strip().lower()
-        return any(lower_addr.endswith(dom) for dom in _SYNTHETIC_TEST_DOMAINS)
+        return EmailService.is_synthetic_address(to_email)
 
     @staticmethod
     def generate_otp(length: int = 6) -> str:
