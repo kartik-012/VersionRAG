@@ -188,5 +188,43 @@ def test_chunking_service_calculate_chunk_overlap():
     assert ChunkingService.calculate_chunk_overlap(1000, 0, 0.1) == 0
 
 
+def test_processing_job_read_telemetry_properties():
+    """Validates ProcessingJobRead.is_terminal and bounded progress_percentage."""
+    from datetime import datetime, timezone
+    from app.models.job import JobStatus, ProcessingStage
+    from app.schemas.job import ProcessingJobRead
+
+    now = datetime.now(timezone.utc)
+    running_job = ProcessingJobRead(
+        id="j-run",
+        workspace_id="ws-1",
+        project_id="proj-1",
+        job_type="ingest",
+        status=JobStatus.PROCESSING,
+        current_stage=ProcessingStage.CHUNKING,
+        stage_progress=0.45,
+        retry_count=0,
+        created_at=now,
+        updated_at=now,
+    )
+    assert running_job.is_terminal is False
+    assert running_job.progress_percentage == 45
+
+    done_job = ProcessingJobRead(
+        id="j-done",
+        workspace_id="ws-1",
+        project_id="proj-1",
+        job_type="ingest",
+        status=JobStatus.FAILED,
+        current_stage=ProcessingStage.FAILED,
+        stage_progress=1.4,
+        retry_count=1,
+        created_at=now,
+        updated_at=now,
+    )
+    assert done_job.is_terminal is True
+    assert done_job.progress_percentage == 100
+
+
 
 
