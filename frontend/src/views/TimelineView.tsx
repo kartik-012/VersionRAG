@@ -11,9 +11,16 @@ interface TimelineViewProps {
 
 export const TimelineView: React.FC<TimelineViewProps> = ({ documents, changes }) => {
   const [selectedDocId, setSelectedDocId] = useState<string>(documents[0]?.id || '');
+  const [riskFilter, setRiskFilter] = useState<'all' | 'breaking' | 'silent'>('all');
   const selectedDoc = documents.find((d) => d.id === selectedDocId);
 
-  const docChanges = changes.filter((c) => c.document_id === selectedDocId);
+  const docChanges = changes
+    .filter((c) => c.document_id === selectedDocId)
+    .filter((c) => {
+      if (riskFilter === 'breaking') return c.is_breaking;
+      if (riskFilter === 'silent') return c.is_silent;
+      return true;
+    });
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -29,18 +36,35 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ documents, changes }
           </p>
         </div>
 
-        <div className="w-64">
-          <select
-            value={selectedDocId}
-            onChange={(e) => setSelectedDocId(e.target.value)}
-            className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
-          >
-            {documents.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.title}
-              </option>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center bg-surface-subtle p-1 rounded-lg border border-surface-border text-xs">
+            {(['all', 'breaking', 'silent'] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setRiskFilter(mode)}
+                aria-pressed={riskFilter === mode}
+                className={`px-2.5 py-1 rounded capitalize transition ${
+                  riskFilter === mode ? 'bg-primary text-white font-semibold' : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                {mode}
+              </button>
             ))}
-          </select>
+          </div>
+          <div className="w-64">
+            <select
+              value={selectedDocId}
+              onChange={(e) => setSelectedDocId(e.target.value)}
+              aria-label="Select document family for timeline"
+              className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
+            >
+              {documents.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
