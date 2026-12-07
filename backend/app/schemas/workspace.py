@@ -42,3 +42,13 @@ class WorkspaceRead(WorkspaceBase):
     projects_count: Optional[int] = 0
 
     model_config = ConfigDict(from_attributes=True)
+
+    @property
+    def is_owner(self) -> bool:
+        """Return True if the active user holds the OWNER role."""
+        return self.current_user_role == WorkspaceRole.OWNER
+
+    @property
+    def can_manage(self) -> bool:
+        """Return True if the active user has ADMIN or OWNER workspace privileges."""
+        return bool(self.current_user_role and self.current_user_role.can_perform(WorkspaceRole.ADMIN))
