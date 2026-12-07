@@ -5,6 +5,18 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ---
 
+## [1.5.3] - 2026-12-07
+
+### Added
+- **Privacy-Safe Email Logging & Synthetic Detection (`EmailService.mask_email`, `is_synthetic_address`)**: Masks local-part email characters in SMTP dev/test logs and cleanly exposes synthetic domain classification.
+- **Shared Auth Password Policy Validator (`validate_password_policy`)**: Eliminates duplicated uppercase and digit rules across `UserCreate` and `PasswordResetConfirm`.
+- **Job & Benchmark Telemetry Properties**: Added `ProcessingJobRead.is_terminal` / `progress_percentage`, `EvaluationRunRead.precision_recall_f1` / `scenario_pass_rate`, and `WorkspaceRead.is_owner` / `can_manage`.
+- **Unified Project Metrics Hydration (`ProjectService._build_project_read`)**: Deduplicated document, version, and diff metric aggregation across single and list queries.
+- **UI View Filters & Accessibility**: Added risk-level toggle filtering in `TimelineView`, inline error alerts in `SymbolHistoryView`, ARIA tablist semantics in `MigrationGuideView`, and one-click document copying in `VersionDetailView`.
+- **Benchmark Documentation Sync**: Updated verified automated suite count (`74/74` passing unit & integration tests).
+
+---
+
 ## [1.5.2] - 2026-12-03
 
 ### Added
