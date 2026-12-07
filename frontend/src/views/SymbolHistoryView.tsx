@@ -13,6 +13,7 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
   const [symbolQuery, setSymbolQuery] = useState('assert.deepEqual');
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const sampleSymbols = [
     'assert.deepEqual',
@@ -26,11 +27,12 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
     if (!selectedDocId || !sym.trim()) return;
 
     setLoading(true);
+    setError(null);
     try {
       const res = await api.getSymbolHistory(selectedDocId, sym.trim());
       setHistory(res);
     } catch (err: any) {
-      alert(err.message || 'Symbol history extraction failed');
+      setError(err.message || 'Symbol history extraction failed');
     } finally {
       setLoading(false);
     }
@@ -57,6 +59,7 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
             <select
               value={selectedDocId}
               onChange={(e) => setSelectedDocId(e.target.value)}
+              aria-label="Select document family for symbol lookup"
               className="w-full bg-surface-subtle border border-surface-border text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
             >
               {documents.map((d) => (
@@ -72,6 +75,7 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Symbol or API identifier"
                 placeholder="e.g. assert.deepEqual"
                 value={symbolQuery}
                 onChange={(e) => setSymbolQuery(e.target.value)}
@@ -80,7 +84,8 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
               />
               <button
                 onClick={() => handleSearch()}
-                disabled={loading}
+                disabled={loading || !symbolQuery.trim()}
+                aria-label="Inspect symbol evolution history"
                 className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50"
               >
                 <Search className="w-3.5 h-3.5" />
@@ -107,6 +112,17 @@ export const SymbolHistoryView: React.FC<SymbolHistoryViewProps> = ({ documents 
           ))}
         </div>
       </div>
+
+      {/* Inline Error Banner */}
+      {error && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2"
+        >
+          <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* History Cards */}
       {history.length > 0 && (
