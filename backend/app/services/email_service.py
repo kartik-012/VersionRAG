@@ -61,6 +61,19 @@ class EmailService:
         """Generate a cryptographically secure numeric OTP code."""
         return "".join([str(secrets.randbelow(10)) for _ in range(length)])
 
+    @staticmethod
+    def mask_email(email: str) -> str:
+        """Mask the local-part of an email address for privacy-safe diagnostic logging."""
+        raw = (email or "").strip()
+        if "@" not in raw:
+            return "***"
+        local, domain = raw.split("@", 1)
+        if len(local) <= 2:
+            masked_local = "*" * max(1, len(local))
+        else:
+            masked_local = f"{local[0]}{'*' * (len(local) - 2)}{local[-1]}"
+        return f"{masked_local}@{domain}"
+
     def _send_email(self, to_email: str, subject: str, html_body: str, plain_body: str) -> bool:
         """
         Send an email via Gmail SMTP with TLS.
@@ -68,7 +81,7 @@ class EmailService:
         """
         if not self.is_configured or self._is_test_or_synthetic_recipient(to_email):
             logger.info(
-                f"[EMAIL DEV/TEST MODE] Skipped external SMTP to {to_email}: {subject}"
+                f"[EMAIL DEV/TEST MODE] Skipped external SMTP to {self.mask_email(to_email)}: {subject}"
             )
             return True
 
