@@ -65,6 +65,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onNewWorkspace}
+            aria-label="Create new workspace"
             className="text-[11px] text-primary-light hover:text-white flex items-center gap-0.5 font-medium transition"
             title="Create Workspace"
           >
@@ -73,6 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <select
           value={currentWorkspace?.id || ''}
+          aria-label="Select active workspace"
           onChange={(e) => {
             const ws = workspaces.find((w) => w.id === e.target.value);
             if (ws) onSelectWorkspace(ws);
@@ -95,6 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onNewProject}
+            aria-label="Create new project"
             className="text-[11px] text-primary-light hover:text-white flex items-center gap-0.5 font-medium transition"
             title="Create Project"
           >
@@ -103,6 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <select
           value={currentProject?.id || ''}
+          aria-label="Select active project"
           onChange={(e) => {
             const p = projects.find((proj) => proj.id === e.target.value);
             if (p) onSelectProject(p);
