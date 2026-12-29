@@ -37,13 +37,16 @@ app.add_middleware(
 )
 
 import time
+import uuid
 
 # Request Profiling & Security Headers Middleware
 @app.middleware("http")
 async def add_security_and_timing_headers(request: Request, call_next):
     start_time = time.perf_counter()
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
     response = await call_next(request)
     process_time_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
     response.headers["X-Process-Time-Ms"] = str(process_time_ms)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
