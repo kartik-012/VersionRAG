@@ -90,7 +90,7 @@ For Kubernetes cluster orchestration, Docker health checks, and SLA monitoring, 
 | `GET /api/v1/health` | Readiness & database engine connection verification | `< 5ms` |
 | `GET /api/v1/health/version` | Platform runtime metadata, version, and active DB engine | `< 2ms` |
 
-Additionally, every incoming API request is tagged with an `X-Process-Time-Ms` response header computed via ASGI middleware for real-time latency profiling.
+Additionally, every incoming API request is tagged with an `X-Process-Time-Ms` response header computed via ASGI middleware for real-time latency profiling, alongside an `X-Request-ID` header (propagating caller trace IDs or generating 12-char correlation IDs).
 
 ---
 
