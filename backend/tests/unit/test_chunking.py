@@ -226,5 +226,16 @@ def test_processing_job_read_telemetry_properties():
     assert done_job.progress_percentage == 100
 
 
+def test_settings_is_extension_allowed():
+    """Validates Settings.is_extension_allowed case-insensitivity and extension parsing."""
+    from app.core.config import settings
+
+    assert settings.is_extension_allowed("spec.MD") is True
+    assert settings.is_extension_allowed(".json") is True
+    assert settings.is_extension_allowed("openapi.yaml") is True
+    assert settings.is_extension_allowed("payload.exe") is False
+    assert settings.is_extension_allowed("") is False
+
+
 
 
