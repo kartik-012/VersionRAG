@@ -6,6 +6,7 @@ interface Card3DProps {
   className?: string;
   onClick?: () => void;
   glareOpacity?: number;
+  ariaLabel?: string;
 }
 
 export const Card3D: React.FC<Card3DProps> = ({
@@ -13,6 +14,7 @@ export const Card3D: React.FC<Card3DProps> = ({
   className = '',
   onClick,
   glareOpacity = 0.15,
+  ariaLabel,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [rotateX, setRotateX] = useState(0);
@@ -46,12 +48,23 @@ export const Card3D: React.FC<Card3DProps> = ({
     setGlarePos((prev) => ({ ...prev, opacity: 0 }));
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <motion.div
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
+      onKeyDown={onClick ? handleKeyDown : undefined}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
       style={{
         transformStyle: 'preserve-3d',
         perspective: 1000,
