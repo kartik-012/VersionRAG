@@ -123,6 +123,16 @@ class WorkspaceService:
         return WorkspaceMemberRead.model_validate(new_mem)
 
     @staticmethod
+    def _ensure_multiple_owners(db: Session, workspace_id: str, detail: str) -> None:
+        """Raise HTTP 400 if the workspace has only one owner left."""
+        owners_count = db.query(WorkspaceMember).filter(
+            WorkspaceMember.workspace_id == workspace_id,
+            WorkspaceMember.role == WorkspaceRole.OWNER
+        ).count()
+        if owners_count <= 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+
+    @staticmethod
     def update_member_role(
         db: Session,
         workspace: Workspace,
@@ -139,15 +149,9 @@ class WorkspaceService:
         
         # Protect against removing the only OWNER
         if member.role == WorkspaceRole.OWNER and role_update.role != WorkspaceRole.OWNER:
-            owners_count = db.query(WorkspaceMember).filter(
-                WorkspaceMember.workspace_id == workspace.id,
-                WorkspaceMember.role == WorkspaceRole.OWNER
-            ).count()
-            if owners_count <= 1:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Cannot downgrade the only workspace owner."
-                )
+            WorkspaceService._ensure_multiple_owners(
+                db, workspace.id, "Cannot downgrade the only workspace owner."
+            )
 
         member.role = role_update.role
         db.commit()
@@ -163,15 +167,9 @@ class WorkspaceService:
         if not member:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
         if member.role == WorkspaceRole.OWNER:
-            owners_count = db.query(WorkspaceMember).filter(
-                WorkspaceMember.workspace_id == workspace.id,
-                WorkspaceMember.role == WorkspaceRole.OWNER
-            ).count()
-            if owners_count <= 1:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Cannot remove the only workspace owner."
-                )
+            WorkspaceService._ensure_multiple_owners(
+                db, workspace.id, "Cannot remove the only workspace owner."
+            )
         db.delete(member)
         db.commit()
         return {"message": "Member removed"}
