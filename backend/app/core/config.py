@@ -67,6 +67,14 @@ class Settings(BaseSettings):
         """Return maximum allowed upload size in bytes."""
         return self.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
+    def is_extension_allowed(self, ext_or_filename: str) -> bool:
+        """Check whether an extension or filename matches ALLOWED_EXTENSIONS case-insensitively."""
+        if not ext_or_filename:
+            return False
+        token = ext_or_filename.strip().lower()
+        ext = token.rsplit(".", 1)[-1] if "." in token else token
+        return ext in {e.lower() for e in self.ALLOWED_EXTENSIONS}
+
     @property
     def is_postgres(self) -> bool:
         """Return True if currently configured with PostgreSQL / pgvector."""
