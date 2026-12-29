@@ -79,6 +79,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onChangeView('migration')}
+            aria-label="Open Migration Studio"
             className="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"
           >
             <GitPullRequest className="w-3.5 h-3.5" />
@@ -89,6 +90,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={onOpenUploadModal}
+            aria-label="Upload new document version"
             className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-md shadow-primary/30 flex items-center gap-1.5 transition glow-primary"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -99,6 +101,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onChangeView('query')}
+            aria-label="Open AI Query Studio"
             className="px-4 py-2 rounded-xl bg-surface-subtle hover:bg-surface-hover border border-surface-border text-white text-xs font-medium flex items-center gap-1.5 transition shadow-sm"
           >
             <Sparkles className="w-3.5 h-3.5 text-blue-400" />
@@ -110,6 +113,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Breaking Changes Priority Alert Banner */}
       {breakingChanges.length > 0 && (
         <motion.div
+          role="status"
+          aria-live="polite"
           variants={itemVariants}
           className="p-4 rounded-2xl bg-gradient-to-r from-fuchsia-950/40 via-surface to-surface border border-fuchsia-500/40 flex items-center justify-between shadow-lg glow-rose"
         >
