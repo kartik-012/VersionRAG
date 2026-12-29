@@ -5,6 +5,7 @@ import os
    
 class Settings(BaseSettings):
     PROJECT_NAME: str = "VersionRAG"
+    APP_VERSION: str = "1.4.0"
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = Field(default="versionrag-super-secure-production-secret-key-change-in-prod-1234567890")
     ALGORITHM: str = "HS256"
@@ -60,6 +61,11 @@ class Settings(BaseSettings):
     def is_sqlite(self) -> bool:
         """Return True if currently configured with SQLite."""
         return self.DATABASE_URL.lower().startswith("sqlite")
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        """Return maximum allowed upload size in bytes."""
+        return self.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 
     @property
     def is_postgres(self) -> bool:
