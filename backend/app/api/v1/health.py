@@ -29,8 +29,8 @@ def health_ping():
 def health_version():
     """Return platform release version, service name, and engine metadata."""
     return {
-        "version": "1.4.0",
-        "service": "VersionRAG",
+        "version": settings.APP_VERSION,
+        "service": settings.PROJECT_NAME,
         "environment": "development" if settings.SQL_DEBUG else "production",
         "database_engine": "sqlite" if settings.is_sqlite else "postgresql",
         "uptime_seconds": round(time.time() - START_TIME, 1),
