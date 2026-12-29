@@ -23,6 +23,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({ project }) => {
   const [activeRun, setActiveRun] = useState<EvaluationRun | null>(null);
   const [loading, setLoading] = useState(false);
   const [runningBenchmark, setRunningBenchmark] = useState(false);
+  const [benchmarkError, setBenchmarkError] = useState<string | null>(null);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [selectedScenario, setSelectedScenario] = useState<EvaluationScenarioResult | null>(null);
   const [showFormulaGuide, setShowFormulaGuide] = useState(false);
@@ -75,6 +76,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({ project }) => {
   const handleRunBenchmark = async () => {
     if (!project) return;
     setRunningBenchmark(true);
+    setBenchmarkError(null);
     try {
       const newRun = await api.runBenchmark(project.id, 'Live 3-Way Auto-RAGAS Benchmark');
       setRuns((prev) => [newRun, ...prev]);
@@ -82,7 +84,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({ project }) => {
       loadAutoScenarios();
       triggerConfetti();
     } catch (err: any) {
-      alert(err.message || 'Benchmark execution failed');
+      setBenchmarkError(err.message || 'Benchmark execution failed');
     } finally {
       setRunningBenchmark(false);
     }
@@ -165,6 +167,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({ project }) => {
             whileTap={{ scale: 0.96 }}
             onClick={handleRunBenchmark}
             disabled={runningBenchmark || !project}
+            aria-label="Run live 3-way RAGAS benchmark"
             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 flex items-center gap-2 transition disabled:opacity-50 glow-emerald"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
@@ -172,6 +175,26 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({ project }) => {
           </motion.button>
         </div>
       </motion.div>
+
+      {/* Inline Benchmark Error Banner */}
+      {benchmarkError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{benchmarkError}</span>
+          </div>
+          <button
+            onClick={() => setBenchmarkError(null)}
+            aria-label="Dismiss benchmark error"
+            className="text-rose-300 hover:text-white"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Auto-Synthesized Diff Q&A Accordion */}
       <AnimatePresence>
