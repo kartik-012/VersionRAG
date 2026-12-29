@@ -36,3 +36,13 @@ def test_health_version_metadata(client: TestClient):
     assert "uptime_seconds" in data
     assert data["uptime_seconds"] >= 0
     assert "x-process-time-ms" in resp.headers
+
+
+def test_settings_app_version_and_upload_limit():
+    """Validates Settings.APP_VERSION consistency and byte upload calculation."""
+    from app.core.config import settings
+    from app.main import app as fastapi_app
+
+    assert fastapi_app.version == settings.APP_VERSION
+    assert settings.max_upload_size_bytes == settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    assert settings.max_upload_size_bytes > 0
