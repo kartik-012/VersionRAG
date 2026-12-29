@@ -5,6 +5,16 @@ The project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ---
 
+## [1.5.4] - 2026-12-29
+
+### Added
+- **Centralized App Version & Config Utilities (`Settings.APP_VERSION`, `max_upload_size_bytes`, `is_extension_allowed`)**: Unified FastAPI/health metadata versioning alongside upload byte-size and extension helpers.
+- **Request Correlation Tracing (`X-Request-ID`)**: ASGI middleware now propagates incoming `X-Request-ID` headers or assigns a 12-character hex correlation ID on every response.
+- **Service Layer Deduplication**: Extracted `WorkspaceService._ensure_multiple_owners` for role/removal guards and unified `AuthService.register` user record persistence.
+- **Interactive Component & View Accessibility**: Added keyboard activation (`Enter`/`Space`) to `Card3D`, inline benchmark error banners in `EvaluationView`, member count badges and ARIA landmarks in `SettingsView`, and accessible labels across `Sidebar` and `DashboardView`.
+
+---
+
 ## [1.5.3] - 2026-12-07
 
 ### Added
