@@ -36,44 +36,33 @@ class AuthService:
                 detail="Unable to complete registration with the provided details."
             )
 
-        if not settings.OTP_ENABLED:
-            user = User(
-                email=user_in.email.lower(),
-                hashed_password=get_password_hash(user_in.password),
-                full_name=user_in.full_name,
-                is_active=True,
-                is_verified=True,
-                is_superuser=False,
-                verification_code=None,
-                verification_code_expires_at=None,
-            )
-            db.add(user)
-            db.commit()
-            db.refresh(user)
-            return SignupResponse(
-                message="Account created and verified!",
-                requires_verification=False,
-                email=user.email,
-            )
-
-        # Generate OTP
-        otp_code = email_service.generate_otp(settings.OTP_LENGTH)
-        otp_hash = get_password_hash(otp_code)
-        otp_expires = datetime.now(timezone.utc) + timedelta(minutes=settings.OTP_EXPIRE_MINUTES)
+        otp_code = email_service.generate_otp(settings.OTP_LENGTH) if settings.OTP_ENABLED else None
+        otp_expires = (
+            datetime.now(timezone.utc) + timedelta(minutes=settings.OTP_EXPIRE_MINUTES)
+            if settings.OTP_ENABLED
+            else None
+        )
 
         user = User(
             email=user_in.email.lower(),
             hashed_password=get_password_hash(user_in.password),
             full_name=user_in.full_name,
             is_active=True,
-            is_verified=False,  # Must verify email before accessing platform
+            is_verified=not settings.OTP_ENABLED,
             is_superuser=False,
-            verification_code=otp_hash,
+            verification_code=get_password_hash(otp_code) if otp_code else None,
             verification_code_expires_at=otp_expires,
         )
         db.add(user)
         db.commit()
         db.refresh(user)
+
+        if not settings.OTP_ENABLED:
+            return SignupResponse(
+                message="Account created and verified!",
+                requires_verification=False,
+                email=user.email,
+            )
 
         # Send real verification email via Gmail SMTP
         email_service.send_verification_otp(
