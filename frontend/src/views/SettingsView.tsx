@@ -49,7 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Workspace Info Card */}
-      <div className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-4">
+      <section aria-label="Active workspace information" className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-white">Active Workspace Information</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="p-3 bg-surface-subtle border border-surface-border rounded-lg">
@@ -61,19 +61,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span className="font-mono text-primary-light mt-0.5 block">{workspace?.slug}</span>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* RBAC Role Permissions Matrix */}
-      <div className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-4">
+      <section aria-label="RBAC membership and permissions" className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />
             RBAC Membership & Permissions
           </h3>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-subtle border border-surface-border text-gray-300">
+            {members.length || 1} Active {(members.length || 1) === 1 ? 'Member' : 'Members'}
+          </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table aria-label="Workspace members and RBAC permissions" className="w-full text-left text-xs">
             <thead className="bg-surface-subtle text-gray-400 uppercase text-[10px] font-mono border-y border-surface-border">
               <tr>
                 <th className="p-3">Member Email</th>
@@ -101,10 +104,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {/* Multi-Tenant Security & Partitioning Policy */}
-      <div className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-3">
+      <section aria-label="Tenant boundary and isolation security policy" className="bg-surface border border-surface-border rounded-xl p-5 shadow-sm space-y-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           Tenant Boundary & Isolation Security Policy
@@ -126,7 +129,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             JWT Stateless Session Verification
           </span>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
