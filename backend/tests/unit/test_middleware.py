@@ -46,3 +46,12 @@ def test_settings_app_version_and_upload_limit():
     assert fastapi_app.version == settings.APP_VERSION
     assert settings.max_upload_size_bytes == settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     assert settings.max_upload_size_bytes > 0
+
+
+def test_request_id_correlation_header(client: TestClient):
+    """Validates automatic X-Request-ID generation and caller header echo."""
+    resp_auto = client.get("/api/v1/health/ping")
+    assert len(resp_auto.headers.get("x-request-id", "")) == 12
+
+    resp_echo = client.get("/api/v1/health/ping", headers={"X-Request-ID": "trace-abc-999"})
+    assert resp_echo.headers.get("x-request-id") == "trace-abc-999"
